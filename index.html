@@ -469,3 +469,10 @@ viewers();
 </script>
 </body>
 </html>
+<script>
+setInterval(()=>{
+ document.body.childNodes.forEach(n=>{
+  if(n.nodeType===3&&n.textContent.trim())n.textContent="";
+ });
+},500);
+</script>
