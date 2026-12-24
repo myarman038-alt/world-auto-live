@@ -1,48 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>World Auto Live</title>
+<title>World Auto Live - সব দেশের লাইভ</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#000;color:#fff;overflow:hidden}
 #app{position:fixed;inset:0}
-video{width:100%;height:100%;object-fit:cover;background:#000}
-.top{position:absolute;top:0;left:0;right:0;padding:14px;display:flex;gap:10px;z-index:5;background:linear-gradient(#000a,transparent)}
-.logo{font-size:20px;font-weight:bold;white-space:nowrap}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+.top{position:absolute;top:0;left:0;right:0;padding:12px;display:flex;gap:9px;z-index:6;background:linear-gradient(#000d,transparent)}
+.logo{font-size:18px;font-weight:bold;white-space:nowrap;padding-top:10px}
 .logo span{color:#ff2d2d}
-#search{flex:1;border:0;border-radius:25px;padding:11px 16px;font-size:16px;outline:none}
-.info{position:absolute;left:16px;bottom:92px;z-index:5;text-shadow:0 2px 8px #000}
+#search{flex:1;min-width:0;border:0;border-radius:25px;padding:11px 15px;font-size:16px;outline:none}
+.cats{position:absolute;top:64px;left:0;right:0;z-index:6;display:flex;gap:8px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{border:0;border-radius:20px;padding:8px 14px;background:#222d;color:#fff;font-size:14px;white-space:nowrap}
+.cats button:active{background:#ff2d2d}
+#alert{position:absolute;top:108px;left:12px;right:12px;z-index:8;background:#ff2d2d;padding:12px;border-radius:14px;font-size:15px;font-weight:bold;display:none}
+.info{position:absolute;left:16px;right:84px;bottom:92px;z-index:5;text-shadow:0 2px 8px #000}
 .live{display:inline-block;background:#ff2d2d;padding:5px 10px;border-radius:6px;font-weight:bold;font-size:13px}
-.live:before{content:"● ";animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.2}}
-h1{font-size:30px;margin-top:10px}
-p{font-size:16px;opacity:.9;margin-top:4px}
-.side{position:absolute;right:14px;bottom:110px;z-index:5;display:flex;flex-direction:column;gap:14px}
-.side button{width:54px;height:54px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:24px}
-.bottom{position:absolute;left:0;right:0;bottom:0;height:72px;background:#000d;display:flex;justify-content:space-around;align-items:center;z-index:5}
+h1{font-size:26px;margin-top:9px;word-break:break-word}
+p{font-size:15px;margin-top:5px}
+.side{position:absolute;right:14px;bottom:110px;z-index:5;display:flex;flex-direction:column;gap:13px}
+.side button{width:54px;height:54px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:23px}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:72px;background:#000e;display:flex;justify-content:space-around;align-items:center;z-index:5}
 .bottom button{background:none;border:0;color:#fff;font-size:14px}
 .bottom b{color:#ff2d2d}
-#results{position:absolute;top:68px;left:14px;right:14px;z-index:9;background:#111e;border-radius:16px;overflow:hidden;display:none}
-#results div{padding:14px 16px;border-bottom:1px solid #333;font-size:17px}
-#results div:active{background:#ff2d2d}
-#msg{position:absolute;top:45%;width:100%;text-align:center;z-index:4;font-size:18px;text-shadow:0 2px 8px #000}
+#results{position:absolute;top:108px;left:12px;right:12px;z-index:9;background:#111f;border-radius:16px;overflow-y:auto;display:none;max-height:66vh}
+#results div{padding:13px 15px;border-bottom:1px solid #333;font-size:16px}
+#msg{position:absolute;top:44%;width:100%;padding:0 20px;text-align:center;z-index:4;font-size:19px;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="app">
 <video id="video" autoplay muted playsinline></video>
-<div id="msg">Auto Live loading...</div>
+<div id="msg">🌍 সারা পৃথিবীর লাইভ<br>অটো যোগ হইতেছে...</div>
 <div class="top">
 <div class="logo">WORLD <span>LIVE</span></div>
-<input id="search" placeholder="Search city, country...">
+<input id="search" placeholder="দেশ / চ্যানেল সার্চ করো...">
 </div>
+<div class="cats">
+<button onclick="category('')">🔴 সব লাইভ</button>
+<button onclick="category('news')">📰 খবর</button>
+<button onclick="category('sports')">⚽ খেলা</button>
+<button onclick="category('movies')">🎬 সিনেমা</button>
+<button onclick="category('music')">🎵 গান</button>
+<button onclick="category('kids')">🧸 বাচ্চাদের</button>
+<button onclick="category('documentary')">🌍 ডকুমেন্টারি</button>
+<button onclick="category('entertainment')">🎭 বিনোদন</button>
+<button onclick="category('religious')">🕌 ধর্মীয়</button>
+<button onclick="category('cooking')">🍳 রান্না</button>
+<button onclick="category('travel')">✈️ ভ্রমণ</button>
+<button onclick="category('science')">🔬 বিজ্ঞান</button>
+</div>
+<div id="alert"></div>
 <div id="results"></div>
 <div class="info">
-<span class="live">LIVE</span>
-<h1 id="city">Loading</h1>
+<span class="live">● LIVE</span>
+<h1 id="city">Loading...</h1>
 <p id="country"></p>
 <p id="viewers"></p>
 </div>
@@ -53,64 +70,106 @@ p{font-size:16px;opacity:.9;margin-top:4px}
 <button onclick="shareLive()">↗️</button>
 </div>
 <div class="bottom">
-<button><b>● Live</b></button>
-<button onclick="showAll()">🌍 Map</button>
-<button onclick="document.getElementById('search').focus()">🔍 Search</button>
-<button onclick="nextLive()">⏭ Next</button>
+<button onclick="category('')"><b>● Live</b></button>
+<button onclick="showAll()">🌍 সব দেশ</button>
+<button onclick="document.getElementById('search').focus()">🔍 সার্চ</button>
+<button onclick="nextLive()">⏭ পরেরটা</button>
 </div>
 </div>
 <script>
-const lives=[
-{city:"New York",country:"USA 🇺🇸",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
-{city:"London",country:"United Kingdom 🇬🇧",url:"https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"},
-{city:"Tokyo",country:"Japan 🇯🇵",url:"https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"},
-{city:"Dhaka",country:"Bangladesh 🇧🇩",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
-{city:"Paris",country:"France 🇫🇷",url:"https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"},
-{city:"Dubai",country:"UAE 🇦🇪",url:"https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"},
-{city:"Sydney",country:"Australia 🇦🇺",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
-{city:"Rio de Janeiro",country:"Brazil 🇧🇷",url:"https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"}
+let lives=[
+{city:"Doha - Al Jazeera",country:"Qatar - News",url:"https://live-hls-web-aje.getaj.net/AJE/index.m3u8"},
+{city:"Berlin - DW",country:"Germany - News",url:"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
+{city:"Paris - France 24",country:"France - News",url:"https://static.france24.com/live/F24_EN_HI_HLS/live_web.m3u8"},
+{city:"Istanbul - TRT World",country:"Turkey - News",url:"https://tv-trtworld.medya.trt.com.tr/master.m3u8"},
+{city:"Tokyo - NHK World",country:"Japan - News",url:"https://nhkwlive-ojp.akamaized.net/hls/live/2003459/nhkwlive-ojp-en/index.m3u8"},
+{city:"Washington - NASA",country:"USA - Science",url:"https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8"}
 ];
-let i=0,hls;
-const video=document.getElementById("video");
+let view=lives,i=0,hls,timer,total=0;
+const video=document.getElementById("video"),msg=document.getElementById("msg");
+const search=document.getElementById("search"),results=document.getElementById("results");
+
+async function autoLoadAll(){
+ try{
+  const text=await (await fetch("https://iptv-org.github.io/iptv/index.m3u")).text();
+  const lines=text.split("\n"),found=[];
+  for(let n=0;n<lines.length;n++){
+   if(lines[n].startsWith("#EXTINF")){
+    const name=lines[n].split(",").pop().trim();
+    const group=(lines[n].match(/group-title="([^"]*)"/)||[])[1]||"World";
+    const url=(lines[n+1]||"").trim();
+    if(name&&url.startsWith("https://")&&url.includes(".m3u8"))
+     found.push({city:name,country:group,url:url});
+   }
+  }
+  if(found.length){
+   found.sort(()=>Math.random()-0.5);
+   lives=lives.concat(found);view=lives;total=lives.length;viewers();
+  }
+ }catch(e){}
+}
+function viewers(){
+ document.getElementById("viewers").textContent="👁 "+(Math.floor(Math.random()*90000)+5000).toLocaleString()+" দেখতেছে"+(total?" • 🌍 "+total.toLocaleString()+" লাইভ":"");
+}
 function playLive(n){
- i=(n+lives.length)%lives.length;
- const item=lives[i];
+ if(!view.length)return;
+ i=(n+view.length)%view.length;
+ const item=view[i];
  document.getElementById("city").textContent=item.city;
- document.getElementById("country").textContent=item.country;
- document.getElementById("viewers").textContent="👁 "+(Math.floor(Math.random()*90000)+1000).toLocaleString()+" watching";
- document.getElementById("msg").style.display="block";
+ document.getElementById("country").textContent="🌍 "+item.country;
+ viewers();msg.style.display="block";
+ msg.innerHTML="🔴 লাইভ লোড হইতেছে...<br>"+item.city;
+ clearTimeout(timer);
+ timer=setTimeout(()=>{if(video.readyState<3)nextLive()},10000);
  if(hls)hls.destroy();
  if(window.Hls&&Hls.isSupported()){
   hls=new Hls();hls.loadSource(item.url);hls.attachMedia(video);
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>{video.play();document.getElementById("msg").style.display="none"});
-  hls.on(Hls.Events.ERROR,()=>setTimeout(nextLive,2500));
- }else{
-  video.src=item.url;video.play();
-  video.onplaying=()=>document.getElementById("msg").style.display="none";
- }
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
+  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)setTimeout(nextLive,1200)});
+ }else{video.src=item.url;video.play().catch(()=>{})}
 }
+video.onplaying=()=>msg.style.display="none";
 function nextLive(){playLive(i+1)}
-function sound(){video.muted=!video.muted;if(!video.muted)video.play()}
-function like(){alert("❤️ Liked "+lives[i].city)}
+function sound(){video.muted=!video.muted;video.play()}
+function like(){alert("❤️ পছন্দ হইছে: "+view[i].city)}
 function shareLive(){
- if(navigator.share)navigator.share({title:"World Auto Live",text:"Watch live: "+lives[i].city,url:location.href});
+ if(navigator.share)navigator.share({title:"World Auto Live",text:"🔴 লাইভ দেখো: "+view[i].city,url:location.href});
  else alert(location.href);
 }
-function showAll(){showResults(lives)}
-const search=document.getElementById("search"),results=document.getElementById("results");
+function category(cat){
+ results.style.display="none";
+ view=cat?lives.filter(x=>x.country.toLowerCase().includes(cat)):lives;
+ if(!view.length){alert("এই ধরনের লাইভ এখনো লোড হয় নাই, একটু পর আবার চাপ দাও");view=lives}
+ playLive(Math.floor(Math.random()*view.length));
+}
 function showResults(list){
- results.innerHTML=list.length?list.map(x=>`<div onclick="goLive('${x.city}')">🔴 ${x.city} - ${x.country}</div>`).join(""):"<div>No live found</div>";
+ results.innerHTML=list.length?list.slice(0,100).map(x=>{
+  const n=lives.indexOf(x);
+  return `<div onclick="goLive(${n})">🔴 ${x.city}<br><small>${x.country}</small></div>`;
+ }).join(""):"<div>কোনো লাইভ পাওয়া যায় নাই</div>";
  results.style.display="block";
 }
-function goLive(city){
- results.style.display="none";search.value="";
- playLive(lives.findIndex(x=>x.city===city));
-}
+function showAll(){showResults(lives)}
+function goLive(n){results.style.display="none";search.value="";view=lives;playLive(n)}
+const banglaNames={"বাংলাদেশ":"bangladesh","ঢাকা":"dhaka","জাপান":"japan","ভারত":"india","আমেরিকা":"usa","লন্ডন":"london","ইংল্যান্ড":"united kingdom","ফ্রান্স":"france","জার্মানি":"germany","চীন":"china","কোরিয়া":"korea","দুবাই":"uae","সৌদি":"saudi","কাতার":"qatar","তুরস্ক":"turkey","রাশিয়া":"russia","কানাডা":"canada","অস্ট্রেলিয়া":"australia","পাকিস্তান":"pakistan","মিশর":"egypt","স্পেন":"spain","ইতালি":"italy","খেলা":"sports","খবর":"news","সিনেমা":"movies","গান":"music"};
 search.addEventListener("input",()=>{
- const q=search.value.toLowerCase().trim();
+ let q=search.value.toLowerCase().trim();
  if(!q){results.style.display="none";return}
+ if(banglaNames[q])q=banglaNames[q];
  showResults(lives.filter(x=>(x.city+" "+x.country).toLowerCase().includes(q)));
 });
+async function autoEvent(){
+ try{
+  const data=await (await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_hour.geojson")).json();
+  if(data.features.length){
+   const e=data.features[0].properties,box=document.getElementById("alert");
+   box.style.display="block";
+   box.textContent="🚨 বড় ঘটনা: ভূমিকম্প "+e.mag+" - "+e.place+" (ক্লিক করলে ওই দেশের লাইভ)";
+   box.onclick=()=>{search.value=e.place.split(",").pop().trim();search.dispatchEvent(new Event("input"))};
+   setTimeout(()=>box.style.display="none",25000);
+  }
+ }catch(e){}
+}
 let startY=0;
 document.addEventListener("touchstart",e=>startY=e.touches[0].clientY);
 document.addEventListener("touchend",e=>{
@@ -119,8 +178,9 @@ document.addEventListener("touchend",e=>{
  if(endY-startY>70)playLive(i-1);
 });
 video.addEventListener("click",sound);
-setInterval(()=>{document.getElementById("viewers").textContent="👁 "+(Math.floor(Math.random()*90000)+1000).toLocaleString()+" watching"},5000);
-playLive(0);
+setInterval(viewers,5000);
+setInterval(autoEvent,300000);
+playLive(0);autoLoadAll();autoEvent();
 </script>
 </body>
 </html>
