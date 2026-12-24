@@ -241,3 +241,25 @@ function showResults(list){
 }
 autoAddAllCountries();
 setInterval(autoAddAllCountries,3600000);
+async function loadBdNew(){
+ const sources=[
+  "https://raw.githubusercontent.com/bdlivetv24/Bangladesh-BDIX-IPTV-M3U/main/live_tv.m3u",
+  "https://iptv-org.github.io/iptv/countries/bd.m3u"
+ ];
+ for(const src of sources){
+  try{
+   const text=await (await fetch(src)).text();
+   const lines=text.split("\n");
+   for(let n=0;n<lines.length;n++){
+    if(lines[n].startsWith("#EXTINF")){
+     const name=lines[n].split(",").pop().trim();
+     const url=(lines[n+1]||"").trim();
+     if(name&&url.startsWith("https://")&&url.includes(".m3u8")&&!lives.some(x=>x.url===url))
+      lives.push({city:name,country:"Bangladesh - News",url:url});
+    }
+   }
+  }catch(e){}
+ }
+ view=lives;total=lives.length;viewers();
+}
+loadBdNew();
