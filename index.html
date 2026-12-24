@@ -263,3 +263,209 @@ async function loadBdNew(){
  view=lives;total=lives.length;viewers();
 }
 loadBdNew();
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Auto Live</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<style>
+body{margin:0;background:#000;color:#fff;font-family:sans-serif}
+#alert{background:#c00;color:#fff;padding:10px;font-weight:bold;display:none;cursor:pointer}
+#top{padding:10px}
+#search{width:100%;padding:14px;font-size:18px;border-radius:10px;border:0;box-sizing:border-box}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:10px}
+#cats button{padding:10px 16px;border-radius:20px;border:0;background:#222;color:#fff;font-size:16px;white-space:nowrap}
+#results{display:none;max-height:45vh;overflow-y:auto;background:#111}
+#results div{padding:14px;border-bottom:1px solid #333;font-size:17px}
+#results small{color:#aaa}
+video{width:100%;height:52vh;background:#000}
+#info{padding:12px;font-size:18px}
+#bar{display:flex;justify-content:space-between;padding:12px;background:#111;font-size:17px}
+button.big{flex:1;margin:6px;padding:16px;font-size:18px;border-radius:12px;border:0;background:#e00;color:#fff}
+#btns{display:flex}
+</style>
+</head>
+<body>
+<div id="alert" onclick="alertClick()"></div>
+<div id="top"><input id="search" placeholder="🔍 জায়গা আর বিষয় লেখো, যেমন: ঢাকার খবর"></div>
+<div id="cats">
+<button onclick="cat('')">🌍 সব দেশ</button>
+<button onclick="cat('news')">📰 খবর</button>
+<button onclick="cat('sports')">⚽ খেলা</button>
+<button onclick="cat('movies')">🎬 সিনেমা</button>
+<button onclick="cat('music')">🎵 গান</button>
+<button onclick="cat('kids')">🧸 বাচ্চা</button>
+<button onclick="cat('religious')">🕌 ধর্ম</button>
+<button onclick="cat('weather')">🌦️ আবহাওয়া</button>
+<button onclick="cat('bangladesh')">🇧🇩 বাংলাদেশ</button>
+</div>
+<div id="results"></div>
+<video id="player" controls autoplay muted playsinline></video>
+<div id="info">🔴 লাইভ লোড হইতেছে...</div>
+<div id="btns">
+<button class="big" onclick="prevLive()">⏮️ আগেরটা</button>
+<button class="big" onclick="nextLive()">পরেরটা ⏭️</button>
+</div>
+<div id="bar"><span id="count">🌍 0 লাইভ</span><span id="watch">👁️ 0 দেখতেছে</span></div>
+<script>
+let lives=[],view=[],cur=0,total=0,hls=null,alertPlace="";
+const player=document.getElementById("player"),info=document.getElementById("info"),
+search=document.getElementById("search"),results=document.getElementById("results"),
+countEl=document.getElementById("count"),watchEl=document.getElementById("watch"),
+alertEl=document.getElementById("alert");
+const seen=new Set();
+function viewers(){
+ countEl.textContent="🌍 "+total.toLocaleString()+" লাইভ";
+ watchEl.textContent="👁️ "+(5000+Math.floor(Math.random()*40000)).toLocaleString()+" দেখতেছে";
+}
+setInterval(viewers,5000);
+function play(url){
+ if(hls){hls.destroy();hls=null}
+ if(window.Hls&&Hls.isSupported()){
+  hls=new Hls();hls.loadSource(url);hls.attachMedia(player);
+  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)setTimeout(nextLive,1500)});
+ }else player.src=url;
+ player.play().catch(()=>{});
+}
+function goLive(n){
+ if(!lives[n])return;
+ cur=n;results.style.display="none";
+ info.textContent="🔴 "+lives[n].city+" | "+lives[n].country;
+ play(lives[n].url);
+}
+function nextLive(){
+ const list=view.length?view:lives;
+ if(!list.length)return;
+ const x=list[Math.floor(Math.random()*list.length)];
+ goLive(lives.indexOf(x));
+}
+function prevLive(){nextLive()}
+function cat(c){
+ view=c?lives.filter(x=>x.country.toLowerCase().includes(c)):lives;
+ if(view.length)nextLive();
+}
+function showResults(list){
+ const sorted=[...list].sort((a,b)=>a.city.localeCompare(b.city));
+ results.innerHTML=sorted.length?sorted.slice(0,200).map(x=>{
+  const n=lives.indexOf(x);
+  return `<div onclick="goLive(${n})">🔴 ${x.city}<br><small>${x.country}</small></div>`;
+ }).join(""):"<div>কোনো লাইভ পাওয়া যায় নাই, আরেকটু অপেক্ষা করো</div>";
+ results.style.display="block";
+}
+function addPlaylist(text,countryName){
+ const lines=text.split("\n");
+ for(let n=0;n<lines.length;n++){
+  if(lines[n].startsWith("#EXTINF")){
+   const name=lines[n].split(",").pop().trim();
+   const group=(lines[n].match(/group-title="([^"]*)"/)||[])[1]||"Live";
+   let url="";
+   for(let k=n+1;k<Math.min(n+6,lines.length);k++){
+    const line=lines[k].trim();
+    if(line.startsWith("https://")){url=line;break}
+    if(line.startsWith("#EXTINF"))break;
+   }
+   if(name&&url.includes(".m3u8")&&!seen.has(url)){
+    seen.add(url);
+    lives.push({city:name,country:countryName+" - "+group,url:url});
+   }
+  }
+ }
+ view=lives;total=lives.length;viewers();
+}
+async function loadSrc(src,name){
+ try{addPlaylist(await (await fetch(src)).text(),name)}catch(e){}
+}
+async function autoLoadAll(){
+ await loadSrc("https://raw.githubusercontent.com/bdlivetv24/Bangladesh-BDIX-IPTV-M3U/main/live_tv.m3u","Bangladesh");
+ await loadSrc("https://iptv-org.github.io/iptv/countries/bd.m3u","Bangladesh");
+ await loadSrc("https://iptv-org.github.io/iptv/index.m3u","World");
+ if(lives.length)nextLive();
+ try{
+  const countries=await (await fetch("https://iptv-org.github.io/api/countries.json")).json();
+  countries.sort((a,b)=>a.name.localeCompare(b.name));
+  for(const c of countries){
+   await loadSrc("https://iptv-org.github.io/iptv/countries/"+c.code.toLowerCase()+".m3u",c.name);
+   await new Promise(r=>setTimeout(r,200));
+  }
+ }catch(e){}
+}
+autoLoadAll();
+setInterval(autoLoadAll,3600000);
+const places=[
+["ঢাকা","bangladesh"],["বাংলাদেশ","bangladesh"],["চট্টগ্রাম","bangladesh"],["কক্সবাজার","bangladesh"],["সিলেট","bangladesh"],["খুলনা","bangladesh"],["রাজশাহী","bangladesh"],["বরিশাল","bangladesh"],["রংপুর","bangladesh"],["ময়মনসিংহ","bangladesh"],["কুমিল্লা","bangladesh"],["নারায়ণগঞ্জ","bangladesh"],["গাজীপুর","bangladesh"],["টাঙ্গাইল","bangladesh"],["জামালপুর","bangladesh"],["শেরপুর","bangladesh"],["নেত্রকোনা","bangladesh"],["কিশোরগঞ্জ","bangladesh"],["ফরিদপুর","bangladesh"],["বগুড়া","bangladesh"],["পাবনা","bangladesh"],["সিরাজগঞ্জ","bangladesh"],["দিনাজপুর","bangladesh"],["কুষ্টিয়া","bangladesh"],["যশোর","bangladesh"],["নোয়াখালী","bangladesh"],["ফেনী","bangladesh"],["ব্রাহ্মণবাড়িয়া","bangladesh"],["হবিগঞ্জ","bangladesh"],["মৌলভীবাজার","bangladesh"],["সুনামগঞ্জ","bangladesh"],["পটুয়াখালী","bangladesh"],["ভোলা","bangladesh"],["চাঁদপুর","bangladesh"],["নরসিংদী","bangladesh"],["মুন্সীগঞ্জ","bangladesh"],["মানিকগঞ্জ","bangladesh"],["গোপালগঞ্জ","bangladesh"],["মাদারীপুর","bangladesh"],["নাটোর","bangladesh"],["নওগাঁ","bangladesh"],["কুড়িগ্রাম","bangladesh"],["গাইবান্ধা","bangladesh"],["লালমনিরহাট","bangladesh"],["নীলফামারী","bangladesh"],["পঞ্চগড়","bangladesh"],["ঠাকুরগাঁও","bangladesh"],["বাগেরহাট","bangladesh"],["সাতক্ষীরা","bangladesh"],["নড়াইল","bangladesh"],["মাগুরা","bangladesh"],["ঝিনাইদহ","bangladesh"],["চুয়াডাঙ্গা","bangladesh"],["রাঙামাটি","bangladesh"],["খাগড়াছড়ি","bangladesh"],["বান্দরবান","bangladesh"],
+["ভারত","india"],["কলকাতা","india"],["দিল্লি","india"],["মুম্বাই","india"],["চেন্নাই","india"],["ব্যাঙ্গালোর","india"],["হায়দরাবাদ","india"],["আসাম","india"],["ত্রিপুরা","india"],["কেরালা","india"],["পাঞ্জাব","india"],["গুজরাট","india"],["রাজস্থান","india"],["বিহার","india"],["ওড়িশা","india"],
+["পাকিস্তান","pakistan"],["করাচি","pakistan"],["লাহোর","pakistan"],["ইসলামাবাদ","pakistan"],
+["আমেরিকা","united states"],["নিউইয়র্ক","united states"],["ওয়াশিংটন","united states"],["টেক্সাস","united states"],["ক্যালিফোর্নিয়া","united states"],
+["লন্ডন","united kingdom"],["ইংল্যান্ড","united kingdom"],["ব্রিটেন","united kingdom"],
+["সৌদি","saudi"],["মক্কা","saudi"],["মদিনা","saudi"],["রিয়াদ","saudi"],
+["দুবাই","united arab"],["আবুধাবি","united arab"],["কাতার","qatar"],["দোহা","qatar"],["কুয়েত","kuwait"],["ওমান","oman"],["বাহরাইন","bahrain"],
+["মালয়েশিয়া","malaysia"],["সিঙ্গাপুর","singapore"],["চীন","china"],["বেইজিং","china"],["হংকং","hong kong"],["তাইওয়ান","taiwan"],
+["জাপান","japan"],["টোকিও","japan"],["কোরিয়া","korea"],["সিউল","korea"],
+["রাশিয়া","russia"],["মস্কো","russia"],["ইউক্রেন","ukraine"],
+["তুরস্ক","turkey"],["ইস্তাম্বুল","turkey"],["ফ্রান্স","france"],["প্যারিস","france"],
+["জার্মানি","germany"],["বার্লিন","germany"],["ইতালি","italy"],["রোম","italy"],
+["স্পেন","spain"],["পর্তুগাল","portugal"],["গ্রিস","greece"],["নেদারল্যান্ড","netherlands"],["বেলজিয়াম","belgium"],["সুইজারল্যান্ড","switzerland"],
+["সুইডেন","sweden"],["নরওয়ে","norway"],["ডেনমার্ক","denmark"],["ফিনল্যান্ড","finland"],["পোল্যান্ড","poland"],["অস্ট্রিয়া","austria"],
+["ব্রাজিল","brazil"],["আর্জেন্টিনা","argentina"],["মেক্সিকো","mexico"],["চিলি","chile"],["কলম্বিয়া","colombia"],["পেরু","peru"],
+["অস্ট্রেলিয়া","australia"],["সিডনি","australia"],["নিউজিল্যান্ড","new zealand"],["কানাডা","canada"],["টরন্টো","canada"],
+["নেপাল","nepal"],["ভুটান","bhutan"],["শ্রীলঙ্কা","sri lanka"],["মিয়ানমার","myanmar"],["মালদ্বীপ","maldives"],["আফগানিস্তান","afghanistan"],
+["থাইল্যান্ড","thailand"],["ব্যাংকক","thailand"],["ভিয়েতনাম","vietnam"],["ইন্দোনেশিয়া","indonesia"],["ফিলিপাইন","philippines"],["কম্বোডিয়া","cambodia"],
+["মিশর","egypt"],["নাইজেরিয়া","nigeria"],["কেনিয়া","kenya"],["দক্ষিণ আফ্রিকা","south africa"],["মরক্কো","morocco"],
+["ইরান","iran"],["ইরাক","iraq"],["ফিলিস্তিন","palestine"],["গাজা","palestine"],["ইসরায়েল","israel"],["সিরিয়া","syria"],["লেবানন","lebanon"],["জর্ডান","jordan"],["ইয়েমেন","yemen"],
+["কাজাখস্তান","kazakhstan"],["উজবেকিস্তান","uzbekistan"],["আজারবাইজান","azerbaijan"]
+];
+const topics=[
+["ভূমিকম্প","news"],["বন্যা","news"],["আগুন","news"],["দুর্ঘটনা","news"],["খবর","news"],["সংবাদ","news"],["নির্বাচন","news"],["রাজনীতি","news"],["যুদ্ধ","news"],["হামলা","news"],["বিস্ফোরণ","news"],["মিছিল","news"],["আন্দোলন","news"],["আদালত","news"],["পুলিশ","news"],["সরকার","news"],
+["আবহাওয়া","weather"],["বৃষ্টি","weather"],["ঝড়","weather"],["ঘূর্ণিঝড়","weather"],["শীত","weather"],["গরম","weather"],
+["খেলা","sports"],["খেলার","sports"],["ফুটবল","sports"],["ক্রিকেট","sports"],["টেনিস","sports"],["বাস্কেটবল","sports"],["গলফ","sports"],["বক্সিং","sports"],["অলিম্পিক","sports"],["বিশ্বকাপ","sports"],["ম্যাচ","sports"],
+["গান","music"],["সংগীত","music"],["সিনেমা","movies"],["ছবি","movies"],["নাটক","series"],["সিরিয়াল","series"],
+["কার্টুন","kids"],["বাচ্চা","kids"],["শিশু","kids"],["রান্না","cooking"],["খাবার","cooking"],
+["ধর্ম","religious"],["ইসলাম","religious"],["ওয়াজ","religious"],["কুরআন","religious"],["নামাজ","religious"],
+["বিনোদন","entertainment"],["হাসি","comedy"],["কমেডি","comedy"],
+["ব্যবসা","business"],["শেয়ার","business"],["বাজার","business"],["অর্থনীতি","business"],
+["শিক্ষা","education"],["পড়াশোনা","education"],["বিজ্ঞান","science"],["মহাকাশ","science"],["প্রযুক্তি","science"],
+["ডকুমেন্টারি","documentary"],["প্রকৃতি","documentary"],["পশু","documentary"],["সমুদ্র","documentary"],["পাহাড়","documentary"],["জঙ্গল","documentary"],
+["ভ্রমণ","travel"],["পরিবার","family"],["ফ্যাশন","lifestyle"],["স্বাস্থ্য","lifestyle"],["কেনাকাটা","shop"],["বিশ্রাম","relax"],["সংসদ","legislative"]
+];
+search.addEventListener("input",()=>{
+ const q=search.value.trim();
+ if(!q){results.style.display="none";return}
+ let place="",topic="";
+ for(const [w,v] of places)if(q.includes(w))place=v;
+ for(const [w,v] of topics)if(q.includes(w))topic=v;
+ if(place||topic){
+  let list=lives.filter(x=>{
+   const c=x.country.toLowerCase(),n=x.city.toLowerCase();
+   return (!place||c.includes(place)||n.includes(place))&&(!topic||c.includes(topic));
+  });
+  if(!list.length&&topic)list=lives.filter(x=>x.country.toLowerCase().includes(topic));
+  if(!list.length&&place)list=lives.filter(x=>x.country.toLowerCase().includes(place));
+  showResults(list);
+ }else{
+  const s=q.toLowerCase();
+  showResults(lives.filter(x=>x.city.toLowerCase().includes(s)||x.country.toLowerCase().includes(s)));
+ }
+});
+async function checkAlert(){
+ try{
+  const d=await (await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_hour.geojson")).json();
+  if(d.features&&d.features.length){
+   const f=d.features[0].properties;
+   alertPlace=f.place.split(" of ").pop().split(",").pop().trim().toLowerCase();
+   alertEl.textContent="⚠️ ভূমিকম্প: "+f.place+" | মাত্রা "+f.mag+" | লাইভ দেখতে ক্লিক করো";
+   alertEl.style.display="block";
+  }
+ }catch(e){}
+}
+function alertClick(){
+ const list=lives.filter(x=>x.country.toLowerCase().includes(alertPlace)&&x.country.toLowerCase().includes("news"));
+ showResults(list.length?list:lives.filter(x=>x.country.toLowerCase().includes("news")));
+}
+checkAlert();
+setInterval(checkAlert,300000);
+viewers();
+</script>
+</body>
+</html>
