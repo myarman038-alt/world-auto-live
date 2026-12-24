@@ -184,3 +184,20 @@ playLive(0);autoLoadAll();autoEvent();
 </script>
 </body>
 </html>
+async function loadBangladesh(){
+ try{
+  const text=await (await fetch("https://iptv-org.github.io/iptv/countries/bd.m3u")).text();
+  const lines=text.split("\n");
+  for(let n=0;n<lines.length;n++){
+   if(lines[n].startsWith("#EXTINF")){
+    const name=lines[n].split(",").pop().trim();
+    const group=(lines[n].match(/group-title="([^"]*)"/)||[])[1]||"News";
+    const url=(lines[n+1]||"").trim();
+    if(name&&url.startsWith("https://")&&url.includes(".m3u8"))
+     lives.push({city:name,country:"Bangladesh - "+group,url:url});
+   }
+  }
+  view=lives;total=lives.length;viewers();
+ }catch(e){}
+}
+loadBangladesh();
