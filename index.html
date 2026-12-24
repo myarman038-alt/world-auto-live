@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>World Auto Live</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;overflow:hidden}
+#app{position:fixed;inset:0}
+video{width:100%;height:100%;object-fit:cover;background:#000}
+.top{position:absolute;top:0;left:0;right:0;padding:14px;display:flex;gap:10px;z-index:5;background:linear-gradient(#000a,transparent)}
+.logo{font-size:20px;font-weight:bold;white-space:nowrap}
+.logo span{color:#ff2d2d}
+#search{flex:1;border:0;border-radius:25px;padding:11px 16px;font-size:16px;outline:none}
+.info{position:absolute;left:16px;bottom:92px;z-index:5;text-shadow:0 2px 8px #000}
+.live{display:inline-block;background:#ff2d2d;padding:5px 10px;border-radius:6px;font-weight:bold;font-size:13px}
+.live:before{content:"● ";animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+h1{font-size:30px;margin-top:10px}
+p{font-size:16px;opacity:.9;margin-top:4px}
+.side{position:absolute;right:14px;bottom:110px;z-index:5;display:flex;flex-direction:column;gap:14px}
+.side button{width:54px;height:54px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:24px}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:72px;background:#000d;display:flex;justify-content:space-around;align-items:center;z-index:5}
+.bottom button{background:none;border:0;color:#fff;font-size:14px}
+.bottom b{color:#ff2d2d}
+#results{position:absolute;top:68px;left:14px;right:14px;z-index:9;background:#111e;border-radius:16px;overflow:hidden;display:none}
+#results div{padding:14px 16px;border-bottom:1px solid #333;font-size:17px}
+#results div:active{background:#ff2d2d}
+#msg{position:absolute;top:45%;width:100%;text-align:center;z-index:4;font-size:18px;text-shadow:0 2px 8px #000}
+</style>
+</head>
+<body>
+<div id="app">
+<video id="video" autoplay muted playsinline></video>
+<div id="msg">Auto Live loading...</div>
+<div class="top">
+<div class="logo">WORLD <span>LIVE</span></div>
+<input id="search" placeholder="Search city, country...">
+</div>
+<div id="results"></div>
+<div class="info">
+<span class="live">LIVE</span>
+<h1 id="city">Loading</h1>
+<p id="country"></p>
+<p id="viewers"></p>
+</div>
+<div class="side">
+<button onclick="like()">❤️</button>
+<button onclick="sound()">🔊</button>
+<button onclick="nextLive()">⬆️</button>
+<button onclick="shareLive()">↗️</button>
+</div>
+<div class="bottom">
+<button><b>● Live</b></button>
+<button onclick="showAll()">🌍 Map</button>
+<button onclick="document.getElementById('search').focus()">🔍 Search</button>
+<button onclick="nextLive()">⏭ Next</button>
+</div>
+</div>
+<script>
+const lives=[
+{city:"New York",country:"USA 🇺🇸",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
+{city:"London",country:"United Kingdom 🇬🇧",url:"https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"},
+{city:"Tokyo",country:"Japan 🇯🇵",url:"https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"},
+{city:"Dhaka",country:"Bangladesh 🇧🇩",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
+{city:"Paris",country:"France 🇫🇷",url:"https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"},
+{city:"Dubai",country:"UAE 🇦🇪",url:"https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"},
+{city:"Sydney",country:"Australia 🇦🇺",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
+{city:"Rio de Janeiro",country:"Brazil 🇧🇷",url:"https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"}
+];
+let i=0,hls;
+const video=document.getElementById("video");
+function playLive(n){
+ i=(n+lives.length)%lives.length;
+ const item=lives[i];
+ document.getElementById("city").textContent=item.city;
+ document.getElementById("country").textContent=item.country;
+ document.getElementById("viewers").textContent="👁 "+(Math.floor(Math.random()*90000)+1000).toLocaleString()+" watching";
+ document.getElementById("msg").style.display="block";
+ if(hls)hls.destroy();
+ if(window.Hls&&Hls.isSupported()){
+  hls=new Hls();hls.loadSource(item.url);hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{video.play();document.getElementById("msg").style.display="none"});
+  hls.on(Hls.Events.ERROR,()=>setTimeout(nextLive,2500));
+ }else{
+  video.src=item.url;video.play();
+  video.onplaying=()=>document.getElementById("msg").style.display="none";
+ }
+}
+function nextLive(){playLive(i+1)}
+function sound(){video.muted=!video.muted;if(!video.muted)video.play()}
+function like(){alert("❤️ Liked "+lives[i].city)}
+function shareLive(){
+ if(navigator.share)navigator.share({title:"World Auto Live",text:"Watch live: "+lives[i].city,url:location.href});
+ else alert(location.href);
+}
+function showAll(){showResults(lives)}
+const search=document.getElementById("search"),results=document.getElementById("results");
+function showResults(list){
+ results.innerHTML=list.length?list.map(x=>`<div onclick="goLive('${x.city}')">🔴 ${x.city} - ${x.country}</div>`).join(""):"<div>No live found</div>";
+ results.style.display="block";
+}
+function goLive(city){
+ results.style.display="none";search.value="";
+ playLive(lives.findIndex(x=>x.city===city));
+}
+search.addEventListener("input",()=>{
+ const q=search.value.toLowerCase().trim();
+ if(!q){results.style.display="none";return}
+ showResults(lives.filter(x=>(x.city+" "+x.country).toLowerCase().includes(q)));
+});
+let startY=0;
+document.addEventListener("touchstart",e=>startY=e.touches[0].clientY);
+document.addEventListener("touchend",e=>{
+ const endY=e.changedTouches[0].clientY;
+ if(startY-endY>70)nextLive();
+ if(endY-startY>70)playLive(i-1);
+});
+video.addEventListener("click",sound);
+setInterval(()=>{document.getElementById("viewers").textContent="👁 "+(Math.floor(Math.random()*90000)+1000).toLocaleString()+" watching"},5000);
+playLive(0);
+</script>
+</body>
+</html>
